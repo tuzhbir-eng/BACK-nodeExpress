@@ -1,25 +1,44 @@
+const createError = require('http-errors');
 const { TaskDB } = require('./../models');
 
-module.exports.getTasks = (req, res) => {
-  const tasks = TaskDB.getTasks();
+//req.query
+module.exports.getTasks = (req, res, next) => {
+  const { page, results } = req.query;
+
+  const initialPage = Number(page ?? 1);
+  const initialResults = Number(results ?? 5);
+
+  if (
+    !Number.isInteger(initialPage) ||
+    page < 1 ||
+    !Number.isInteger(initialResults)
+  ) {
+    return next(createError(400, 'Invalid page or results'));
+  }
+
+  const tasks = TaskDB.getTasks(page, results);
+
   res.status(200).send(tasks);
 };
 
 module.exports.createTask = (req, res) => {
-  const createdTask = TaskDB.createTask(req.body);
+  const { body } = req;
+
+  const createdTask = TaskDB.createTask(body);
   res.status(201).send(createdTask);
 };
 
-module.exports.getTaskById = (req, res) => {
+module.exports.getTaskById = (req, res, next) => {
   const { id } = req.params;
   const foundTask = TaskDB.getTaskById(id);
   if (foundTask) {
     return res.status(200).send(foundTask);
   }
-  res.status(404).send('Task not found');
+  next(createError(404, ' Task not found'));
+  // res.status(404).send('Task not found');
 };
 
-module.exports.changeTask = (req, res) => {
+module.exports.changeTask = (req, res, next) => {
   const {
     params: { id },
     body,
@@ -29,7 +48,8 @@ module.exports.changeTask = (req, res) => {
   if (updatedTask) {
     return res.status(200).send(updatedTask);
   }
-  res.status(404).send('Task not found');
+  next(createError(404, ' Task not found'));
+  // res.status(404).send('Task not found');
 };
 
 module.exports.deleteTask = (req, res) => {
@@ -40,6 +60,6 @@ module.exports.deleteTask = (req, res) => {
   if (deleteTask) {
     return res.status(204).send();
   }
-
-  res.status(404).send('Task not found');
+  next(createError(404, ' Task not found'));
+  // res.status(404).send('Task not found');
 };
