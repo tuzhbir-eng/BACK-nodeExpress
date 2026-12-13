@@ -3,7 +3,7 @@ const { TaskDB } = require('./../models');
 
 //req.query
 module.exports.getTasks = (req, res, next) => {
-  const { page, results } = req.query;
+  const { page = 1, results = 5 } = req.query;
 
   const initialPage = Number(page ?? 1);
   const initialResults = Number(results ?? 5);
