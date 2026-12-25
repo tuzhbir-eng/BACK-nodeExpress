@@ -1,5 +1,5 @@
 const express = require('express');
-const { validate, errorHandler } = require('./middleware');
+const { validate, errorHandler, pagination } = require('./middleware');
 const { tasksController } = require('./controllers');
 
 const app = express();
@@ -10,7 +10,7 @@ app.get('/', (_req, res) => {
   res.send('Main page');
 });
 
-app.get('/tasks', tasksController.getTasks);
+app.get('/tasks', pagination, tasksController.getTasks);
 
 app.post('/tasks', validate.validateTaskOnCreate, tasksController.createTask);
 

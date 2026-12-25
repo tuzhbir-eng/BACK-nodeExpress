@@ -3,25 +3,14 @@ const { TaskDB } = require('./../models');
 
 //req.query
 module.exports.getTasks = (req, res, next) => {
-  const { page = 1, results = 5 } = req.query;
-
-  const initialPage = Number(page ?? 1);
-  const initialResults = Number(results ?? 5);
-
-  if (
-    !Number.isInteger(initialPage) ||
-    page < 1 ||
-    !Number.isInteger(initialResults)
-  ) {
-    return next(createError(400, 'Invalid page or results'));
-  }
+  const { page, results } = req.pagination;
 
   const tasks = TaskDB.getTasks(page, results);
 
   res.status(200).send(tasks);
 };
 
-module.exports.createTask = (req, res) => {
+module.exports.createTask = (req, res, next) => {
   const { body } = req;
 
   const createdTask = TaskDB.createTask(body);
@@ -52,7 +41,7 @@ module.exports.changeTask = (req, res, next) => {
   // res.status(404).send('Task not found');
 };
 
-module.exports.deleteTask = (req, res) => {
+module.exports.deleteTask = (req, res, next) => {
   const { id } = req.params;
 
   const deleteTask = TaskDB.deleteTask(id);

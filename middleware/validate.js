@@ -11,7 +11,6 @@ module.exports.validateTaskOnCreate = async (req, res, next) => {
     req.body = validatedTask;
     next();
   } catch (e) {
-    res.status(422).send({ message: e.errors[0] });
     next(e);
   }
 };
@@ -24,7 +23,6 @@ module.exports.validateTaskOnUpdate = async (req, res, next) => {
     req.body = validatedTask;
     next();
   } catch (e) {
-    res.status(422).send({ message: e.errors[0] });
     next(e);
   }
 };
